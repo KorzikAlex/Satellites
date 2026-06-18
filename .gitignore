@@ -80,3 +80,8 @@ CMakeLists.txt.user*
 .uic/
 /build*/
 /.idea/
+
+
+CMakeUserPresets.json
+.vs/
+out/
