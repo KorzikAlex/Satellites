@@ -19,7 +19,7 @@
 #include <QtNetwork/QNetworkAccessManager>
 #include <QtNetwork/QNetworkReply>
 
-#include "tle_statistics.h"
+#include "models/tle_statistics.h"
 
 /*!
  * \brief Класс TleParser
