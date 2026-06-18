@@ -16,7 +16,6 @@ set(APPLICATION_SOURCES
 
 set(RESOURCES_SOURCES
     resources/icons/window.qrc
-    # resources/icons/icon.rc
 )
 
 set(UI_SOURCES
@@ -27,13 +26,24 @@ set(UI_SOURCES
     src/ui/info_window.cpp
     src/ui/info_window.h
     src/ui/info_window.ui
+
+    src/cmd_parser/cmd_parser.cpp
+    src/cmd_parser/cmd_parser.h
 )
 
 set(DOMAIN_SOURCES
     src/domain/tle_parser.h
     src/domain/tle_parser.cpp
-    src/domain/tle_record.h
-    src/domain/tle_statistics.h
+    src/domain/models/tle_record.h
+    src/domain/models/tle_statistics.h
+    src/domain/i_tle_parser.h
+    src/domain/repository/i_tle_repository.h
+)
+
+set(DATA_SOURCES
+    src/data/file_tle_parser.h
+    src/data/file_tle_parser.cpp
+    src/data/repository/tle_repository.h
 )
 
 
@@ -47,6 +57,12 @@ qt_add_executable(${PROJECT_NAME}
     ${RESOURCES_SOURCES}
     ${UI_SOURCES}
     ${DOMAIN_SOURCES}
+    ${DATA_SOURCES}
+)
+
+target_include_directories(${PROJECT_NAME}
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 target_link_libraries(${PROJECT_NAME}
