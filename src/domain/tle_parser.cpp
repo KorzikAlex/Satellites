@@ -9,7 +9,7 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#include "TleParser.hpp"
+#include "tle_parser.h"
 
 TleParser::TleParser(QObject *parent)
     : QObject(parent)

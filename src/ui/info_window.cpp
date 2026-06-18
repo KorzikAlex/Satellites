@@ -8,8 +8,8 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#include "InfoWindow.hpp"
-#include "./ui_InfoWindow.h"
+#include "info_window.h"
+#include "./ui_info_window.h"
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 void InfoWindow::changeEvent(QEvent *event)

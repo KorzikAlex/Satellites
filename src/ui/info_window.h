@@ -8,8 +8,7 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#ifndef INFOWINDOW_HPP
-#define INFOWINDOW_HPP
+#pragma once
 
 #include <QClipboard>
 #include <QEvent>
@@ -25,7 +24,7 @@
 #include <QToolBar>
 #include <QOperatingSystemVersion>
 
-#include "Utils/TleParser.hpp"
+#include "../domain/tle_parser.h"
 
 namespace Ui {
 class InfoWindow;
@@ -167,5 +166,3 @@ private:
      */
     TleStatistics stats_;
 };
-
-#endif // INFOWINDOW_HPP
