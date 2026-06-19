@@ -9,17 +9,55 @@
  * \date 2025
  */
 #include "info_window.h"
+#include "./ui_info_window.h"
 
-#include <QMessageBox>
-#include <QFileDialog>
-#include <QStandardItem>
-#include <QApplication>
-#include <QClipboard>
-#include <QFile>
-#include <QTextStream>
-#include <QIODevice>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+void InfoWindow::changeEvent(QEvent *event)
+{
+    //! Обработка события смены темы
+    if (event->type() == QEvent::ThemeChange) {
+        //! Определяем текущую ОС и версию
+        const auto os = QOperatingSystemVersion::current();
+        //! На Windows 10 (или ниже) тема не меняется, пропускаем изменения иконок
+        if (!(os.type() == QOperatingSystemVersionBase::OSType::Windows && os.majorVersion() == 10))
+            updateStyles();
+    }
+    //! Вызов базовой реализации для обработки других событий
+    QMainWindow::changeEvent(event);
+}
 
-#include "domain/models/tle_record.h"
+void InfoWindow::updateStyles()
+{
+    //! Проверяем, темная ли тема
+    bool dark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+
+    //! Устанавливаем суффикс для иконок в зависимости от цветовой схемы
+    QString suffix = dark ? QStringLiteral("_dark") : QStringLiteral("_light");
+
+    //! Устанавливаем иконки для действий в тулбаре
+    QList<QPair<QAction *, QString>> actions = {
+        {this->ui_->fileOpenAction, QLatin1String("upload")},
+        {this->ui_->urlOpenAction, QLatin1String("cloud_download")},
+        {this->ui_->copyAction, QLatin1String("copy_all")},
+        {this->ui_->saveAction, QLatin1String("save")},
+    };
+
+    //! Проходим по всем действиям и устанавливаем иконки
+    for (auto &p : actions)
+        p.first->setIcon(QIcon(QLatin1String(":/icons/") + p.second + suffix + "-24.svg"));
+
+    //! Устанавливаем стили для тулбара
+    this->ui_->toolBar->setStyleSheet(R"(
+    QToolBar {
+        border: none;
+        background: transparent;
+    }
+
+    QToolBar QToolButton, QToolBar QToolButton:hover, QToolBar QToolButton:pressed {
+        color: palette(windowText);
+    })");
+}
+#endif
 
 void InfoWindow::saveResults()
 {
@@ -83,7 +121,7 @@ QString InfoWindow::formattedResults() const
     return out;
 }
 
-QAbstractItemModel *InfoWindow::modelFromMap(const QMap<int, int> &map, const QList<QString> &headers)
+QAbstractItemModel *InfoWindow::modelFromMap(const QMap<int, int> &map, const QStringList &headers)
 {
     QStandardItemModel *model = new QStandardItemModel(this); //! Создаем новую модель
     model->setHorizontalHeaderLabels(headers);                //! Устанавливаем заголовки для модели
@@ -138,14 +176,23 @@ void InfoWindow::fillUiFromStats()
     this->ui_->inclinationTableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
-InfoWindow::InfoWindow(const QList<TleRecord> &records, QWidget *parent)
+InfoWindow::InfoWindow(const QVector<TleRecord> &records, QWidget *parent)
     : QMainWindow(parent)
     , ui_(new Ui::InfoWindow)
     , stats_(records)
 {
     this->ui_->setupUi(this); //! Инициализация пользовательского интерфейса
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    this->updateStyles(); //! Обновление стилей приложения при смене темы
+#endif
+
     this->bindActions(); //! Связываем действия с соответствующими слотами
 
     this->fillUiFromStats(); //! Заполнение пользовательского интерфейса статистикой
+}
+
+InfoWindow::~InfoWindow()
+{
+    delete this->ui_; //! Освобождение ресурсов пользовательского интерфейса
 }

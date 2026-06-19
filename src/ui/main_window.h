@@ -1,23 +1,23 @@
 #pragma once
 
-#include "ui_main_window.h"
+#include <QInputDialog>
 
-#include <QMainWindow>
-#include <QList>
-
-class QWidget;
-class QString;
-class QEvent;
-
-class TleParser;
-class TleRecord;
+#include "info_window.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
-    class MainWindow;
+class MainWindow;
 }
 QT_END_NAMESPACE
 
+/*!
+ * \brief Класс MainWindow
+ * \details
+ * Представляет главное окно приложения, которое позволяет пользователю
+ * взаимодействовать с TLE-файлами.
+ * Содержит элементы управления для загрузки TLE из файлов и URL.
+ * Также предоставляет справочную информацию о программе.
+ */
 class MainWindow
     : public QMainWindow
 {
@@ -37,7 +37,7 @@ public:
      * \details
      * Освобождает ресурсы, связанные с пользовательским интерфейсом.
      */
-    ~MainWindow() override = default;
+    ~MainWindow();
 
 public slots:
     /*!
@@ -62,7 +62,30 @@ public slots:
      */
     void showError(const QString &message);
 
+protected:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    /*!
+     * \brief changeEvent — функция для изменения типа событий
+     * \param event Указатель на объект события
+     * \details
+     * Этот метод переопределяет стандартное поведение каких-то событий.
+     * \warning На данный момент реализована только обработка события смены темы.
+     * Работает на версии Qt 6.5.0 и выше.
+     */
+    void changeEvent(QEvent *event) override;
+#endif
+
 private:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    /*!
+     * \brief updateStyles - обновляет стили приложения при смене темы
+     * \details
+     * Этот метод вызывается при смене темы приложения
+     * и обновляет стили всех виджетов,
+     * чтобы они соответствовали новой теме.
+     */
+    void updateStyles();
+#endif
     /*!
      * \brief showInfoWindow - показывает окно с информацией о спутниках
      * \param records Список записей TLE, которые будут отображаться в окне
@@ -70,7 +93,7 @@ private:
      * Этот метод создает новое окно с информацией о спутниках,
      * используя данные из списка records.
      */
-    void showInfoWindow(const QList<TleRecord> &records);
+    void showInfoWindow(const QVector<TleRecord> &records);
 
     /*!
      * \brief bindActions - связывает действия с соответствующими слотами
@@ -84,7 +107,7 @@ private:
      * \brief ui_ — Указатель на объект пользовательского интерфейса
      * Содержит все элементы управления, созданные в Qt Designer.
      */
-    std::unique_ptr<Ui::MainWindow> ui_;
+    Ui::MainWindow *ui_;
 
     /*!
      * \brief tleParser_ — Указатель на объект TleParser

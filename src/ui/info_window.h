@@ -1,29 +1,40 @@
+/*!
+ * \file infowindow.hpp
+ * \brief Заголовочный файл для класса InfoWindow.
+ * \details
+ * Этот файл содержит определение класса InfoWindow, который представляет окно с информацией о спутниках.
+ * Он наследуется от QMainWindow и содержит методы для отображения информации о спутниках из TLE-файлов.
+ * \author KorzikAlex
+ * \copyright This project is released under the MIT License.
+ * \date 2025
+ */
 #pragma once
 
-#include "ui_info_window.h"
-
+#include <QClipboard>
+#include <QEvent>
+#include <QFileDialog>
+#include <QGuiApplication>
+#include <QLatin1Char>
+#include <QLatin1String>
 #include <QMainWindow>
+#include <QMessageBox>
 #include <QStandardItemModel>
+#include <QStyleHints>
+#include <QTimer>
+#include <QToolBar>
+#include <QOperatingSystemVersion>
 
-#include "domain/tle_parser.h"
+#include "../domain/tle_parser.h"
 
-class QString;
-class TleRecord;
-
-QT_BEGIN_NAMESPACE
 namespace Ui {
-    class InfoWindow;
+class InfoWindow;
 }
-QT_END_NAMESPACE
-
-/*! 
- * \brief Класс InfoWindow
+/*! \brief Класс InfoWindow
  * \details
  * Представляет окно, в котором отображается информация о спутниках из TLE-файлов.
  * Наследуется от QMainWindow и содержит пользовательский интерфейс, созданный с помощью Qt Designer.
  */
-class InfoWindow 
-    : public QMainWindow
+class InfoWindow : public QMainWindow
 {
     Q_OBJECT
 
@@ -33,13 +44,13 @@ public:
      * \param records Вектор записей TLE, данные которых будут отображаться в окне.
      * \param parent Указатель на родительский виджет (по умолчанию nullptr).
      */
-    explicit InfoWindow(const QList<TleRecord> &records, QWidget *parent = nullptr);
+    explicit InfoWindow(const QVector<TleRecord> &records, QWidget *parent = nullptr);
 
     /*!
      * \brief ~InfoWindow - деструктор класса InfoWindow.
      * Освобождает ресурсы, используемые окном.
      */
-    ~InfoWindow() = default;
+    ~InfoWindow();
 
 signals:
     /*!
@@ -89,7 +100,30 @@ public slots:
      * Этот метод отображает сообщение об ошибке в статусной строке окна.
      */
     void showError(const QString &message);
+
+protected:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    /*!
+     * \brief changeEvent - обработчик события изменения темы приложения.
+     * \details
+     * Этот метод вызывается при изменении темы приложения и обновляет стили виджетов.
+     * \param event Указатель на событие изменения темы.
+     */
+    void changeEvent(QEvent *event) override;
+#endif
+
 private:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    /*!
+     * \brief updateStyles - обновляет стили приложения при смене темы
+     * \details
+     * Этот метод вызывается при смене темы приложения
+     * и обновляет стили всех виджетов,
+     * чтобы они соответствовали новой теме.
+     */
+    void updateStyles();
+#endif
+
     /*!
      * \brief bindActions - связывает действия с соответствующими слотами.
      * \details
@@ -111,7 +145,7 @@ private:
      * \details
      * Этот метод создает модель из QMap, которая будет использоваться для отображения данных в таблице.
      */
-    QAbstractItemModel *modelFromMap(const QMap<int, int> &map, const QList<QString>& headers);
+    QAbstractItemModel *modelFromMap(const QMap<int, int> &map, const QStringList &headers);
 
     /*!
      * \brief fillUiFromStats - заполняет пользовательский интерфейс данными из статистики.
@@ -123,7 +157,7 @@ private:
      * \details
      * Используется для доступа к элементам интерфейса в классе InfoWindow.
      */
-    std::unique_ptr<Ui::InfoWindow> ui_;
+    Ui::InfoWindow *ui_;
 
     /*!
      * \brief stats_ Структура, содержащая статистику о спутниках.

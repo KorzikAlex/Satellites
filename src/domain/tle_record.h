@@ -1,3 +1,13 @@
+/*!
+ * \file TleRecord.hpp
+ * \brief Заголовочный файл для структуры TleRecord
+ * \details
+ * Этот файл содержит определение структуры TleRecord,
+ * которая используется для хранения данных о спутниках в формате TLE (Two-Line Element).
+ * \author KorzikAlex
+ * \copyright This project is released under the MIT License.
+ * \date 2025
+ */
 #pragma once
 
 #include <QString>

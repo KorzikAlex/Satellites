@@ -1,31 +1,61 @@
 /*!
  * \file mainwindow.cpp
  * \brief Исходный файл для главного окна приложения
+ * \details
+ * Этот файл содержит реализацию класса MainWindow,
+ * который представляет главное окно приложения.
+ * \author KorzikAlex
+ * \copyright This project is released under the MIT License.
+ * \date 2025
  */
 #include "main_window.h"
+#include "./ui_main_window.h"
 
-#include <QInputDialog>
-#include <QFileDialog>
-#include <QString>
-#include <QUrl>
-#include <QMessageBox>
-#include <QEvent>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+void MainWindow::changeEvent(QEvent *event)
+{
+    //! Обработка события смены темы
+    if (event->type() == QEvent::ThemeChange) {
+        //! Определяем текущую ОС и версию
+        const auto os = QOperatingSystemVersion::current();
+        //! На Windows 10 (или ниже) тема не меняется, пропускаем изменения иконок
+        if (!(os.type() == QOperatingSystemVersionBase::OSType::Windows && os.majorVersion() == 10))
+            updateStyles();
+    }
+    //! Вызов базовой реализации для обработки других событий
+    QMainWindow::changeEvent(event);
+}
 
-#include "info_window.h"
-#include "domain/models/tle_record.h"
+void MainWindow::updateStyles()
+{
+    //! Получаем текущую цветовую схему
+    const auto scheme = QGuiApplication::styleHints()->colorScheme();
+
+    bool dark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+
+    //! Устанавливаем суффикс для иконок в зависимости от цветовой схемы
+    const QString suffix = (scheme == Qt::ColorScheme::Dark ? QStringLiteral("_dark")
+                                                            : QStringLiteral("_light"));
+
+    QList<QPair<QPushButton *, QString>> icons = {{this->ui_->filePushButton,
+                                                   QLatin1String("upload")},
+                                                  {this->ui_->urlPushButton,
+                                                   QLatin1String("cloud_download")}};
+
+    for (auto &p : icons)
+        p.first->setIcon(QIcon(QLatin1String(":/icons/") + p.second + suffix + "-32.svg"));
+}
+
+#endif
 
 void MainWindow::openLocalFile()
 {
-	QFileDialog dialog(this);
-    dialog.setFileMode(QFileDialog::ExistingFile);
-	dialog.setNameFilter(tr("TLE файлы (*.txt *.tle)"));
-	dialog.setViewMode(QFileDialog::Detail);
-	dialog.setWindowTitle(tr("Открыть TLE файл"));
-
-    if (dialog.exec() == QFileDialog::Accepted) {
-		const QString filePath = dialog.selectedFiles().first(); //! Получаем путь к выбранному файлу
-        this->tleParser_->loadFromFile(filePath); //! Если пользователь выбрал файл
-    }
+    //! Открытие диалогового окна для выбора файла
+    const QString filePath = QFileDialog::getOpenFileName(this,
+                                                          tr("Открыть TLE файл"),
+                                                          "",
+                                                          tr("TLE файлы (*.txt *.tle)"));
+    this->tleParser_->loadFromFile(filePath); //! Если пользователь выбрал файл
 }
 
 void MainWindow::openUrl()
@@ -101,4 +131,10 @@ MainWindow::MainWindow(QWidget *parent)
 {
     this->ui_->setupUi(this); //! Инициализация пользовательского интерфейса
     this->bindActions(); //! Связываем действия с соответствующими слотами
+}
+
+MainWindow::~MainWindow()
+{
+    delete this->ui_;        //! Освобождаем ресурсы пользовательского интерфейса
+    delete this->tleParser_; //! Освобождаем ресурсы парсера TLE
 }
