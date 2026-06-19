@@ -1,8 +1,19 @@
-#pragma once
+/*!
+ * \file mainwindow.hpp
+ * \brief Заголовочный файл для главного окна приложения
+ * \details
+ * Этот файл содержит определение класса MainWindow,
+ * который представляет главное окно приложения.
+ * \author KorzikAlex
+ * \copyright This project is released under the MIT License.
+ * \date 2025
+ */
+#ifndef MAINWINDOW_HPP
+#define MAINWINDOW_HPP
 
 #include <QInputDialog>
 
-#include "info_window.h"
+#include "InfoWindow.hpp"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -18,8 +29,7 @@ QT_END_NAMESPACE
  * Содержит элементы управления для загрузки TLE из файлов и URL.
  * Также предоставляет справочную информацию о программе.
  */
-class MainWindow
-    : public QMainWindow
+class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
@@ -116,3 +126,5 @@ private:
      */
     TleParser *tleParser_ = nullptr;
 };
+
+#endif // MAINWINDOW_HPP

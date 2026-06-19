@@ -8,8 +8,8 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#include "main_window.h"
-#include "./ui_main_window.h"
+#include "MainWindow.hpp"
+#include "./ui_MainWindow.h"
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 void MainWindow::changeEvent(QEvent *event)
@@ -130,6 +130,11 @@ MainWindow::MainWindow(QWidget *parent)
     , tleParser_(new TleParser(this))
 {
     this->ui_->setupUi(this); //! Инициализация пользовательского интерфейса
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    this->updateStyles(); //! Обновление стилей приложения при смене темы
+#endif
+
     this->bindActions(); //! Связываем действия с соответствующими слотами
 }
 

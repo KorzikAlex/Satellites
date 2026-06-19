@@ -8,7 +8,8 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#pragma once
+#ifndef TLERECORD_HPP
+#define TLERECORD_HPP
 
 #include <QString>
 
@@ -49,3 +50,5 @@ struct TleRecord
     int revolutionNumberOfEpoch; //! Номер обращения
     int checksum2;               //! Контрольная сумма (из line2)
 };
+
+#endif // TLERECORD_HPP

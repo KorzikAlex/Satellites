@@ -8,7 +8,8 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#pragma once
+#ifndef TLESTATISTICS_HPP
+#define TLESTATISTICS_HPP
 
 #include <QDate>
 #include <QDateTime>
@@ -17,7 +18,7 @@
 #include <QTimeZone>
 #include <QVector>
 
-#include "tle_record.h"
+#include "TleRecord.hpp"
 
 /*!
  * \brief TleStatistics - структура для хранения статистики по спутникам TLE
@@ -106,3 +107,5 @@ private:
         }
     }
 };
+
+#endif // TLESTATISTICS_HPP

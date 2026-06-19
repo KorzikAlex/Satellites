@@ -7,7 +7,8 @@
  * Этот файл содержит определение класса TleParser, который предназначен для
  * чтения и разбора TLE (Two-Line Element) данных из файлов или URL.
  */
-#pragma once
+#ifndef TLEPARSER_HPP
+#define TLEPARSER_HPP
 
 #include <QFile>
 #include <QFileInfo>
@@ -19,7 +20,7 @@
 #include <QtNetwork/QNetworkAccessManager>
 #include <QtNetwork/QNetworkReply>
 
-#include "tle_statistics.h"
+#include "TleStatistics.hpp"
 
 /*!
  * \brief Класс TleParser
@@ -147,3 +148,5 @@ private:
      */
     QVector<TleRecord> records_;
 };
+
+#endif // TLEPARSER_HPP
