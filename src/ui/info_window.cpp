@@ -1,17 +1,17 @@
 /*!
- * \file infowindow.cpp
+ * \file info_window.cpp
  * \brief Исходный файл для окна информации о спутниках
- * \details
- * Этот файл содержит реализацию класса InfoWindow,
- * который представляет окно с информацией о спутниках из TLE-файлов.
- * \author KorzikAlex
- * \copyright This project is released under the MIT License.
- * \date 2025
  */
-#include "InfoWindow.hpp"
-#include "./ui_InfoWindow.h"
+#include "info_window.h"
+#include "./ui_info_window.h"
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+#include <QStandardItemModel>
+#include <QOperatingSystemVersion>
+#include <QFileDialog>
+#include <QClipboard>
+#include <QMessageBox>
+#include <QStyleHints>
+
 void InfoWindow::changeEvent(QEvent *event)
 {
     //! Обработка события смены темы
@@ -57,7 +57,6 @@ void InfoWindow::updateStyles()
         color: palette(windowText);
     })");
 }
-#endif
 
 void InfoWindow::saveResults()
 {
@@ -121,7 +120,7 @@ QString InfoWindow::formattedResults() const
     return out;
 }
 
-QAbstractItemModel *InfoWindow::modelFromMap(const QMap<int, int> &map, const QStringList &headers)
+QAbstractItemModel *InfoWindow::modelFromMap(const QMap<int, int> &map, const QList<QString> &headers)
 {
     QStandardItemModel *model = new QStandardItemModel(this); //! Создаем новую модель
     model->setHorizontalHeaderLabels(headers);                //! Устанавливаем заголовки для модели
@@ -176,23 +175,18 @@ void InfoWindow::fillUiFromStats()
     this->ui_->inclinationTableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
-InfoWindow::InfoWindow(const QVector<TleRecord> &records, QWidget *parent)
+InfoWindow::InfoWindow(const QList<TleRecord> &records, QWidget *parent)
     : QMainWindow(parent)
     , ui_(new Ui::InfoWindow)
     , stats_(records)
 {
     this->ui_->setupUi(this); //! Инициализация пользовательского интерфейса
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     this->updateStyles(); //! Обновление стилей приложения при смене темы
-#endif
 
     this->bindActions(); //! Связываем действия с соответствующими слотами
 
     this->fillUiFromStats(); //! Заполнение пользовательского интерфейса статистикой
 }
 
-InfoWindow::~InfoWindow()
-{
-    delete this->ui_; //! Освобождение ресурсов пользовательского интерфейса
-}
+InfoWindow::~InfoWindow() = default;

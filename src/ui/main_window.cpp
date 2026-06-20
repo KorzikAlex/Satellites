@@ -1,17 +1,28 @@
 /*!
  * \file mainwindow.cpp
  * \brief Исходный файл для главного окна приложения
- * \details
- * Этот файл содержит реализацию класса MainWindow,
- * который представляет главное окно приложения.
- * \author KorzikAlex
- * \copyright This project is released under the MIT License.
- * \date 2025
  */
-#include "MainWindow.hpp"
-#include "./ui_MainWindow.h"
+#include "main_window.h"
+#include "./ui_main_window.h"
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+#include <utility>
+
+#include <QInputDialog>
+#include <QFileDialog>
+#include <QEvent>
+#include <QOperatingSystemVersion>
+#include <QWidget>
+#include <QPushButton>
+#include <QGuiApplication>
+#include <QLatin1String>
+#include <QIcon>
+#include <QDialog>
+#include <QUrl>
+#include <QMessageBox>
+#include <QStyleHints>
+
+#include "utils/tle_parser.h"
+
 void MainWindow::changeEvent(QEvent *event)
 {
     //! Обработка события смены темы
@@ -37,7 +48,7 @@ void MainWindow::updateStyles()
     const QString suffix = (scheme == Qt::ColorScheme::Dark ? QStringLiteral("_dark")
                                                             : QStringLiteral("_light"));
 
-    QList<QPair<QPushButton *, QString>> icons = {{this->ui_->filePushButton,
+    QList<std::pair<QPushButton *, QString>> icons = {{this->ui_->filePushButton,
                                                    QLatin1String("upload")},
                                                   {this->ui_->urlPushButton,
                                                    QLatin1String("cloud_download")}};
@@ -45,8 +56,6 @@ void MainWindow::updateStyles()
     for (auto &p : icons)
         p.first->setIcon(QIcon(QLatin1String(":/icons/") + p.second + suffix + "-32.svg"));
 }
-
-#endif
 
 void MainWindow::openLocalFile()
 {
@@ -89,7 +98,7 @@ void MainWindow::showError(const QString &message)
     QMessageBox::critical(this, tr("Ошибка"), message);
 }
 
-void MainWindow::showInfoWindow(const QVector<TleRecord> &records)
+void MainWindow::showInfoWindow(const QList<TleRecord> &records)
 {
     //! Создание нового окна с информацией о спутниках
     InfoWindow *infoWindow_ = new InfoWindow(records);
@@ -131,15 +140,9 @@ MainWindow::MainWindow(QWidget *parent)
 {
     this->ui_->setupUi(this); //! Инициализация пользовательского интерфейса
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     this->updateStyles(); //! Обновление стилей приложения при смене темы
-#endif
 
     this->bindActions(); //! Связываем действия с соответствующими слотами
 }
 
-MainWindow::~MainWindow()
-{
-    delete this->ui_;        //! Освобождаем ресурсы пользовательского интерфейса
-    delete this->tleParser_; //! Освобождаем ресурсы парсера TLE
-}
+MainWindow::~MainWindow() = default;

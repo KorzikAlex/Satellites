@@ -1,19 +1,22 @@
 /*!
- * \file mainwindow.hpp
+ * \file main_window.h
  * \brief Заголовочный файл для главного окна приложения
- * \details
- * Этот файл содержит определение класса MainWindow,
- * который представляет главное окно приложения.
- * \author KorzikAlex
- * \copyright This project is released under the MIT License.
- * \date 2025
  */
-#ifndef MAINWINDOW_HPP
-#define MAINWINDOW_HPP
+#pragma once
 
-#include <QInputDialog>
+#include <memory>
 
-#include "InfoWindow.hpp"
+#include <QList>
+#include <QMainWindow>
+
+#include "info_window.h"
+
+class QWidget;
+class QString;
+class QEvent;
+
+class TleParser;
+class TleRecord;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -29,7 +32,8 @@ QT_END_NAMESPACE
  * Содержит элементы управления для загрузки TLE из файлов и URL.
  * Также предоставляет справочную информацию о программе.
  */
-class MainWindow : public QMainWindow
+class MainWindow 
+    : public QMainWindow
 {
     Q_OBJECT
 
@@ -73,7 +77,6 @@ public slots:
     void showError(const QString &message);
 
 protected:
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     /*!
      * \brief changeEvent — функция для изменения типа событий
      * \param event Указатель на объект события
@@ -83,10 +86,8 @@ protected:
      * Работает на версии Qt 6.5.0 и выше.
      */
     void changeEvent(QEvent *event) override;
-#endif
 
 private:
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     /*!
      * \brief updateStyles - обновляет стили приложения при смене темы
      * \details
@@ -95,7 +96,6 @@ private:
      * чтобы они соответствовали новой теме.
      */
     void updateStyles();
-#endif
     /*!
      * \brief showInfoWindow - показывает окно с информацией о спутниках
      * \param records Список записей TLE, которые будут отображаться в окне
@@ -103,7 +103,7 @@ private:
      * Этот метод создает новое окно с информацией о спутниках,
      * используя данные из списка records.
      */
-    void showInfoWindow(const QVector<TleRecord> &records);
+    void showInfoWindow(const QList<TleRecord> &records);
 
     /*!
      * \brief bindActions - связывает действия с соответствующими слотами
@@ -117,7 +117,7 @@ private:
      * \brief ui_ — Указатель на объект пользовательского интерфейса
      * Содержит все элементы управления, созданные в Qt Designer.
      */
-    Ui::MainWindow *ui_;
+    std::unique_ptr<Ui::MainWindow> ui_;
 
     /*!
      * \brief tleParser_ — Указатель на объект TleParser
@@ -126,5 +126,3 @@ private:
      */
     TleParser *tleParser_ = nullptr;
 };
-
-#endif // MAINWINDOW_HPP
