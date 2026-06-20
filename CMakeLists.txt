@@ -14,18 +14,18 @@ qt_standard_project_setup()
 qt_add_executable(Satellites
     WIN32 MACOSX_BUNDLE
     src/main.cpp
-    src/UI/MainWindow.cpp
-    src/UI/MainWindow.hpp
-    src/UI/MainWindow.ui
-    src/Utils/TleParser.hpp
-    src/Utils/TleParser.cpp
-    src/Utils/TleRecord.hpp
-    src/Utils/TleStatistics.hpp
+    src/ui/main_window.cpp
+    src/ui/main_window.h
+    src/ui/main_window.ui
+    src/utils/tle_parser.h
+    src/utils/tle_parser.cpp
+    src/utils/tle_record.h
+    src/utils/tle_statistics.h
     resources/icons/window.qrc
     resources/icons/icon.rc
-    src/UI/InfoWindow.cpp
-    src/UI/InfoWindow.hpp
-    src/UI/InfoWindow.ui
+    src/ui/info_window.cpp
+    src/ui/info_window.h
+    src/ui/info_window.ui
     src/application/satellites_application.cpp
     src/application/satellites_application.h
 )
