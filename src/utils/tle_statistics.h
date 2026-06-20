@@ -8,17 +8,16 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#ifndef TLESTATISTICS_HPP
-#define TLESTATISTICS_HPP
+#pragma once
 
 #include <QDate>
 #include <QDateTime>
 #include <QMap>
 #include <QTime>
 #include <QTimeZone>
-#include <QVector>
+#include <QList>
 
-#include "TleRecord.hpp"
+#include "tle_record.h"
 
 /*!
  * \brief TleStatistics - структура для хранения статистики по спутникам TLE
@@ -29,12 +28,12 @@
 struct TleStatistics
 {
     QString name;
-    QVector<TleRecord> records;                           //! Список записей TLE
+    QList<TleRecord> records;                           //! Список записей TLE
     QDateTime oldestEpoch = QDateTime::currentDateTime(); //! Самая старая дата из записей TLE
     QMap<int, int> launchesPerYear;                       //! Количество запусков спутников по годам
     QMap<int, int> inclinationBins; //! Количество спутников в каждом диапазоне наклонения
 
-    TleStatistics(const QVector<TleRecord> &recs)
+    TleStatistics(const QList<TleRecord> &recs)
         : records(recs)
     {
         computeOldest();          //! Вычисляем самую старую дату из записей TLE
@@ -65,11 +64,7 @@ private:
             //! Создание времени из дробной части эпохи
             QTime time = QTime(0, 0).addSecs(int(frac * 86400));
             //! Создание QDateTime из даты и времени
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-            QDateTime dt(date, time, Qt::UTC);
-#else
             QDateTime dt(date, time, QTimeZone::utc());
-#endif
             if (first || dt < this->oldestEpoch) {
                 //! Если это первый элемент или дата меньше текущей самой старой даты
                 this->oldestEpoch = dt;
@@ -107,5 +102,3 @@ private:
         }
     }
 };
-
-#endif // TLESTATISTICS_HPP

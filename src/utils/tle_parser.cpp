@@ -9,7 +9,13 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#include "TleParser.hpp"
+#include "tle_parser.h"
+
+#include <QtNetwork/QNetworkAccessManager>
+#include <QtNetwork/QNetworkReply>
+#include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
 
 TleParser::TleParser(QObject *parent)
     : QObject(parent)
@@ -164,7 +170,7 @@ bool TleParser::parseText(const QString &text)
         } else
             break;
 
-        TleRecord rec; //! Создаем новую запись TLE
+        TleRecord rec{}; //! Создаем новую запись TLE
         if (parseSingleTle(nameLine, line1, line2, rec))
             this->records_.append(rec); //! Добавляем запись в список записей
     }
@@ -196,20 +202,20 @@ bool TleParser::parseSingleTle(const QString &nameLine,
     if (!this->checkTleLine(l1) || !this->checkTleLine(l2))
         return false; //! Если контрольные суммы не совпадают, возвращаем false
 
-    outRecord.name = nameLine; //! Записываем имя спутника или объекта
-    outRecord.line1 = l1;      //! Записываем первую строку TLE
-    outRecord.line2 = l2;      //! Записываем вторую строку TLE
+    outRecord.name = nameLine.toStdString(); //! Записываем имя спутника или объекта
+    outRecord.line1 = l1.toStdString();      //! Записываем первую строку TLE
+    outRecord.line2 = l2.toStdString();      //! Записываем вторую строку TLE
 
     outRecord.catalogNumber = m1.captured(2).toInt();
-    outRecord.classification = m1.captured(3).trimmed();
+    outRecord.classification = m1.captured(3).trimmed().toStdString();
     outRecord.yearLaunch = m1.captured(4).toInt();
     outRecord.numberLaunch = m1.captured(5).toInt();
-    outRecord.launchPiece = m1.captured(6).trimmed();
+    outRecord.launchPiece = m1.captured(6).trimmed().toStdString();
     outRecord.epochYearSuffix = m1.captured(7).toInt();
     outRecord.epochTime = m1.captured(8).toDouble();
     outRecord.meanMotionFirstDerivative = m1.captured(9).toDouble();
     outRecord.meanMotionSecondDerivative = m1.captured(10).toDouble();
-    outRecord.brakingCoefficient = m1.captured(11).trimmed();
+    outRecord.brakingCoefficient = m1.captured(11).trimmed().toStdString();
     outRecord.ephemerisType = m1.captured(12).toInt();
     outRecord.elementSetNumber = m1.captured(13).trimmed().toInt();
     outRecord.checksum1 = m1.captured(14).toInt();
@@ -244,7 +250,7 @@ bool TleParser::checkTleLine(const QString &line) const
     return (sum % 10) == checksum;
 }
 
-QVector<TleRecord> TleParser::records() const
+QList<TleRecord> TleParser::records() const
 {
     return this->records_; //! Возвращаем список всех разобранных TLE записей
 }
