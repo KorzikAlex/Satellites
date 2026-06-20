@@ -1,12 +1,6 @@
 /*!
  * \file TleStatisctics.hpp
  * \brief Заголовочный файл для структуры TleStatistics
- * \details
- * Этот файл содержит определение структуры TleStatistics,
- * которая используется для хранения статистики по спутникам в формате TLE.
- * \author KorzikAlex
- * \copyright This project is released under the MIT License.
- * \date 2025
  */
 #pragma once
 
