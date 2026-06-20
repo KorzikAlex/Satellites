@@ -26,6 +26,8 @@ qt_add_executable(Satellites
     src/UI/InfoWindow.cpp
     src/UI/InfoWindow.hpp
     src/UI/InfoWindow.ui
+    src/application/satellites_application.cpp
+    src/application/satellites_application.h
 )
 
 target_include_directories(Satellites

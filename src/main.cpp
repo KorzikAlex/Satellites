@@ -4,11 +4,12 @@
  */
 #include <QApplication>
 
+#include "application/satellites_application.h"
 #include "UI/MainWindow.hpp"
 
 int main(int argc, char *argv[])
 {
-    QApplication app(argc, argv); //! Создание экземпляра QApplication
+    SatellitesApplication app(argc, argv); //! Создание экземпляра SatellitesApplication
     MainWindow initial_window;    //! Создание главного окна приложения
     initial_window.show();        //! Отображение главного окна
     return app.exec();            //! Запуск главного цикла обработки событий приложения
