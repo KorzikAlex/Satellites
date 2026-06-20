@@ -10,5 +10,7 @@ class SatellitesApplication
 public:
 	explicit SatellitesApplication(int& argc, char* argv[]);
 	~SatellitesApplication() override = default;
-};
 
+private:
+	void loadQssStyle();
+};
