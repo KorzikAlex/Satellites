@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.19)
 
 project(Satellites VERSION 0.2 LANGUAGES CXX)
 
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -14,18 +16,18 @@ qt_standard_project_setup()
 qt_add_executable(Satellites
     WIN32 MACOSX_BUNDLE
     src/main.cpp
-    src/ui/main_window.cpp
-    src/ui/main_window.h
-    src/ui/main_window.ui
-    src/utils/tle_parser.h
-    src/utils/tle_parser.cpp
+    src/ui/main_window/main_window.cpp
+    src/ui/main_window/main_window.h
+    src/ui/main_window/main_window.ui
+    src/utils/tle_parser/tle_parser.h
+    src/utils/tle_parser/tle_parser.cpp
     src/utils/tle_record.h
     src/utils/tle_statistics.h
-    resources/icons/window.qrc
+    resources/resources.qrc
     resources/icons/icon.rc
-    src/ui/info_window.cpp
-    src/ui/info_window.h
-    src/ui/info_window.ui
+    src/ui/info_window/info_window.cpp
+    src/ui/info_window/info_window.h
+    src/ui/info_window/info_window.ui
     src/application/satellites_application.cpp
     src/application/satellites_application.h
 )
