@@ -5,7 +5,7 @@
 #include <QApplication>
 
 #include "application/satellites_application.h"
-#include "ui/main_window.h"
+#include "ui/main_window/main_window.h"
 
 int main(int argc, char *argv[])
 {
