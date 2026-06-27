@@ -1,0 +1,17 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/cloud_download_dark-24.svg</file>
+        <file>icons/cloud_download_light-24.svg</file>
+        <file>icons/copy_all_dark-24.svg</file>
+        <file>icons/copy_all_light-24.svg</file>
+        <file>icons/info_dark-24.svg</file>
+        <file>icons/info_light-24.svg</file>
+        <file>icons/save_dark-24.svg</file>
+        <file>icons/save_light-24.svg</file>
+        <file>icons/upload_dark-24.svg</file>
+        <file>icons/upload_light-24.svg</file>
+        <file>icons/icon.ico</file>
+        <file>icons/icon.rc</file>
+        <file>icons/icon.svg</file>
+    </qresource>
+</RCC>
