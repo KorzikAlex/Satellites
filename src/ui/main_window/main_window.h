@@ -9,7 +9,7 @@
 #include <QList>
 #include <QMainWindow>
 
-#include "info_window.h"
+#include "ui/info_window/info_window.h"
 
 class QWidget;
 class QString;

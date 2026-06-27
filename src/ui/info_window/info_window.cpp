@@ -29,7 +29,7 @@ void InfoWindow::changeEvent(QEvent *event)
 void InfoWindow::updateStyles()
 {
     //! Проверяем, темная ли тема
-    bool dark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+    const bool dark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
 
     //! Устанавливаем суффикс для иконок в зависимости от цветовой схемы
     QString suffix = dark ? QStringLiteral("_dark") : QStringLiteral("_light");

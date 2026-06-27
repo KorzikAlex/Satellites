@@ -21,7 +21,7 @@
 #include <QMessageBox>
 #include <QStyleHints>
 
-#include "utils/tle_parser.h"
+#include "utils/tle_parser/tle_parser.h"
 
 void MainWindow::changeEvent(QEvent *event)
 {
@@ -42,7 +42,7 @@ void MainWindow::updateStyles()
     //! Получаем текущую цветовую схему
     const auto scheme = QGuiApplication::styleHints()->colorScheme();
 
-    bool dark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+    const bool dark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
 
     //! Устанавливаем суффикс для иконок в зависимости от цветовой схемы
     const QString suffix = (scheme == Qt::ColorScheme::Dark ? QStringLiteral("_dark")
@@ -54,7 +54,7 @@ void MainWindow::updateStyles()
                                                    QLatin1String("cloud_download")}};
 
     for (auto &p : icons)
-        p.first->setIcon(QIcon(QLatin1String(":/icons/") + p.second + suffix + "-32.svg"));
+        p.first->setIcon(QIcon(QLatin1String(":/icons/") + p.second + suffix + "-24.svg"));
 }
 
 void MainWindow::openLocalFile()
