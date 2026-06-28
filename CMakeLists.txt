@@ -9,12 +9,11 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Core Network)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Core Network)
 
-qt_standard_project_setup()
+qt_standard_project_setup(REQUIRES 6.5)
 
-qt_add_executable(Satellites
-    WIN32 MACOSX_BUNDLE
+set(PROJECT_SOURCES
     src/main.cpp
     src/ui/main_window/main_window.cpp
     src/ui/main_window/main_window.h
@@ -29,7 +28,10 @@ qt_add_executable(Satellites
     src/ui/info_window/info_window.h
     src/ui/info_window/info_window.ui
     src/application/satellites_application.cpp
-    src/application/satellites_application.h
+    src/application/satellites_application.h)
+
+qt_add_executable(Satellites
+    ${PROJECT_SOURCES}
 )
 
 target_include_directories(Satellites
@@ -42,6 +44,11 @@ target_link_libraries(Satellites
         Qt::Core
         Qt::Widgets
         Qt::Network
+)
+
+set_target_properties(Satellites PROPERTIES
+    MACOSX_BUNDLE TRUE
+    WIN32_EXECUTABLE TRUE
 )
 
 install(TARGETS Satellites
