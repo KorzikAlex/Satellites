@@ -10,10 +10,10 @@
  */
 #include <QApplication>
 
-#include "UI/MainWindow.hpp"
+#include "UI/InitialDialog.hpp"
 
 /*!
- * \brief qMain функция приложения.
+ * \brief Main функция приложения.
  * \param argc Входной аргумент, количество аргументов командной строки.
  * \param argv Входной аргумент, массив аргументов командной строки.
  * \details
@@ -24,13 +24,13 @@
 int main(int argc, char *argv[])
 {
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling); //! Включение поддержки HighDPI
+    QApplication::setAttribute(Qt::ApplicationAttribute::AA_EnableHighDpiScaling); //! Включение поддержки HighDPI
     //! Использование высококачественных пиктограмм
-    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+    QApplication::setAttribute(Qt::ApplicationAttribute::AA_UseHighDpiPixmaps);
 #endif
 
-    QApplication app(argc, argv); //! Создание экземпляра QApplication
-    MainWindow initial_window;    //! Создание главного окна приложения
-    initial_window.show();        //! Отображение главного окна
+    QApplication app{ argc, argv }; //! Создание экземпляра QApplication
+    InitialDialog initial_dialog;    //! Создание главного окна приложения
+    initial_dialog.show();        //! Отображение главного окна
     return app.exec();            //! Запуск главного цикла обработки событий приложения
 }

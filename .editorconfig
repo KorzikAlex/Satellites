@@ -1,0 +1,15 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+# Only Visual Studio
+spelling_languages = ru-ru, en-us
+spelling_checkable_types = strings, comments
+
+[*.{cpp,h,hpp,cxx,hcc,c,c++}]

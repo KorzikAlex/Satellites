@@ -8,18 +8,19 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#ifndef MAINWINDOW_HPP
-#define MAINWINDOW_HPP
+#pragma once
 
-#include <QInputDialog>
-
-#include "InfoWindow.hpp"
+#include <QDialog>
 
 QT_BEGIN_NAMESPACE
-namespace Ui {
-class MainWindow;
+namespace Ui 
+{
+    class InitialDialog;
 }
 QT_END_NAMESPACE
+
+struct TleRecord;
+class TleParser;
 
 /*!
  * \brief Класс MainWindow
@@ -29,27 +30,28 @@ QT_END_NAMESPACE
  * Содержит элементы управления для загрузки TLE из файлов и URL.
  * Также предоставляет справочную информацию о программе.
  */
-class MainWindow : public QMainWindow
+class InitialDialog 
+    : public QDialog
 {
     Q_OBJECT
 
 public:
     /*!
-     * \brief MainWindow — Конструктор класса MainWindow
+     * \brief InitialDialog — Конструктор класса MainWindow
      * \details
      * Инициализирует пользовательский интерфейс и подключает сигналы к слотам.
      * \param parent Родительский виджет (обычно nullptr)
      */
-    explicit MainWindow(QWidget *parent = nullptr);
+    explicit InitialDialog(QWidget *parent = nullptr);
 
     /*!
-     * \brief ~MainWindow — Деструктор класса MainWindow
+     * \brief ~InitialDialog — Деструктор класса MainWindow
      * \details
      * Освобождает ресурсы, связанные с пользовательским интерфейсом.
      */
-    ~MainWindow();
+    ~InitialDialog();
 
-public slots:
+public Q_SLOTS:
     /*!
      * \brief openLocalFile — слот для открытия локального файла
      * \details
@@ -73,7 +75,6 @@ public slots:
     void showError(const QString &message);
 
 protected:
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     /*!
      * \brief changeEvent — функция для изменения типа событий
      * \param event Указатель на объект события
@@ -83,7 +84,6 @@ protected:
      * Работает на версии Qt 6.5.0 и выше.
      */
     void changeEvent(QEvent *event) override;
-#endif
 
 private:
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
@@ -103,7 +103,7 @@ private:
      * Этот метод создает новое окно с информацией о спутниках,
      * используя данные из списка records.
      */
-    void showInfoWindow(const QVector<TleRecord> &records);
+    void showInfoWindow(const QList<TleRecord> &records);
 
     /*!
      * \brief bindActions - связывает действия с соответствующими слотами
@@ -117,7 +117,7 @@ private:
      * \brief ui_ — Указатель на объект пользовательского интерфейса
      * Содержит все элементы управления, созданные в Qt Designer.
      */
-    Ui::MainWindow *ui_;
+    std::unique_ptr<Ui::InitialDialog> ui_;
 
     /*!
      * \brief tleParser_ — Указатель на объект TleParser
@@ -126,5 +126,3 @@ private:
      */
     TleParser *tleParser_ = nullptr;
 };
-
-#endif // MAINWINDOW_HPP

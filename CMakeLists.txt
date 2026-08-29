@@ -15,9 +15,9 @@ include_directories("include" , "src")
 
 set(PROJECT_SOURCES
     src/main.cpp
-    src/UI/MainWindow.cpp
-    src/UI/MainWindow.hpp
-    src/UI/MainWindow.ui
+    src/UI/InitialDialog.cpp
+    src/UI/InitialDialog.hpp
+    src/UI/InitialDialog.ui
     src/Utils/TleParser.hpp
     src/Utils/TleParser.cpp
     src/Utils/TleRecord.hpp
@@ -36,14 +36,6 @@ if (${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
     )
-# Путь к UCRT64-MSYS2 Qt6
-set(CMAKE_PREFIX_PATH "C:/msys64/ucrt64/qt6-static" CACHE PATH "Qt6 install prefix")
-
-# Опции линковщика для полного статик‑линка
-if(MINGW)
-    # статические либы рантайма libgcc/libstdc++
-    target_link_options(Satellites PRIVATE -static -static-libgcc -static-libstdc++)
-endif()
 
 # qt_add_translations(Satellites TS_FILES Satellites_en_US.ts)
 # Define target properties for Android with Qt 6 as:
@@ -52,19 +44,25 @@ endif()
 # For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
 else ()
     if (ANDROID)
-        add_library(Satellites SHARED
+        add_library(${PROJECT_NAME} SHARED
             ${PROJECT_SOURCES}
         )
     # Define properties for Android with Qt 5 after find_package() calls as:
     #    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
 else ()
-    add_executable(Satellites
+    add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCES}
     )
 endif ()
 endif ()
 
-target_link_libraries(Satellites PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Gui)
+target_compile_definitions(${PROJECT_NAME} PRIVATE QT_USE_QSTRINGBUILDER QT_NO_KEYWORDS)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+                        Qt::Widgets
+                        Qt::Core
+                        Qt::Network
+                        Qt::Gui)
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an
@@ -72,7 +70,7 @@ target_link_libraries(Satellites PRIVATE Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_V
 if (${QT_VERSION} VERSION_LESS 6.1.0)
     set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.Satellites)
 endif ()
-set_target_properties(Satellites PROPERTIES
+set_target_properties(${PROJECT_NAME} PROPERTIES
     ${BUNDLE_ID_OPTION}
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
@@ -81,14 +79,14 @@ set_target_properties(Satellites PROPERTIES
 )
 
 include(GNUInstallDirs)
-install(TARGETS Satellites
+install(TARGETS ${PROJECT_NAME}
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
 if (QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(Satellites)
+    qt_finalize_executable(${PROJECT_NAME})
 endif ()
 
 

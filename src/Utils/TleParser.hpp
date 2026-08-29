@@ -7,20 +7,16 @@
  * Этот файл содержит определение класса TleParser, который предназначен для
  * чтения и разбора TLE (Two-Line Element) данных из файлов или URL.
  */
-#ifndef TLEPARSER_HPP
-#define TLEPARSER_HPP
+#pragma once
 
-#include <QFile>
-#include <QFileInfo>
 #include <QObject>
-#include <QRegularExpression>
-#include <QStringList>
-#include <QTextStream>
-#include <QUrl>
-#include <QtNetwork/QNetworkAccessManager>
-#include <QtNetwork/QNetworkReply>
 
 #include "TleStatistics.hpp"
+
+QT_BEGIN_NAMESPACE
+class QNetworkAccessManager;
+class QNetworkReply;
+QT_END_NAMESPACE
 
 /*!
  * \brief Класс TleParser
@@ -28,7 +24,8 @@
  * Предназначен для загрузки и разбора TLE (Two-Line Element) данных
  * из файлов или URL.
  */
-class TleParser : public QObject
+class TleParser 
+    : public QObject
 {
     Q_OBJECT
 
@@ -49,7 +46,7 @@ public:
      * \brief records
      * \return Список всех разобранных TLE записей.
      */
-    QVector<TleRecord> records() const;
+    QList<TleRecord> records() const;
 
     /*!
      * \brief loadFromFile - загрузка TLE данных из файла
@@ -68,7 +65,7 @@ public:
      */
     bool loadFromUrl(const QUrl &url);
 
-signals:
+Q_SIGNALS:
     /*!
      * \brief parsingFinished
      * \details
@@ -84,7 +81,7 @@ signals:
      */
     void errorOccurred(const QString &message);
 
-private slots:
+private Q_SLOTS:
     /*!
      * \brief onNetworkReplyFinished - слот, который вызывается при завершении сетевого запроса
      * \details
@@ -146,7 +143,5 @@ private:
      * Это вектор, который содержит все TLE записи,
      * разобранные из файла или URL.
      */
-    QVector<TleRecord> records_;
+    QList<TleRecord> records_;
 };
-
-#endif // TLEPARSER_HPP

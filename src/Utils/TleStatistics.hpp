@@ -8,17 +8,11 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#ifndef TLESTATISTICS_HPP
-#define TLESTATISTICS_HPP
-
-#include <QDate>
-#include <QDateTime>
-#include <QMap>
-#include <QTime>
-#include <QTimeZone>
-#include <QVector>
-
+#pragma once
 #include "TleRecord.hpp"
+
+#include <QDateTime>
+#include <QTimeZone>
 
 /*!
  * \brief TleStatistics - структура для хранения статистики по спутникам TLE
@@ -28,84 +22,90 @@
  */
 struct TleStatistics
 {
-    QString name;
-    QVector<TleRecord> records;                           //! Список записей TLE
+    const QList<TleRecord> records;                           //! Список записей TLE
     QDateTime oldestEpoch = QDateTime::currentDateTime(); //! Самая старая дата из записей TLE
-    QMap<int, int> launchesPerYear;                       //! Количество запусков спутников по годам
-    QMap<int, int> inclinationBins; //! Количество спутников в каждом диапазоне наклонения
+    std::map<int, int> launchesPerYear;                       //! Количество запусков спутников по годам
+    std::map<int, int> inclinationBins; //! Количество спутников в каждом диапазоне наклонения
 
-    TleStatistics(const QVector<TleRecord> &recs)
-        : records(recs)
+    explicit TleStatistics(const QList<TleRecord> &recs)
+        : records{ recs }
     {
-        computeOldest();          //! Вычисляем самую старую дату из записей TLE
-        computeLaunchesPerYear(); //! Вычисляем количество запусков по годам
-        computeInclinationBins(); //! Вычисляем количество спутников для каждого наклонения
+        this->compute(); //! Вычисляем статистику за один проход по записям TLE
     }
 
 private:
     /*!
-     * \brief computeOldest - вычисляет самую старую дату из записей TLE
+     * \brief compute - вычисляет всю статистику за один проход по записям TLE
      * \details
-     * Этот метод проходит по всем записям TLE и находит самую раннюю дату,
-     * основываясь на значении epochTime и epochYearSuffix.
+     * Этот метод проходит по списку записей TLE один раз и вызывает для каждой
+     * записи методы обновления статистики.
      */
-    void computeOldest()
+    void compute()
     {
         //! Находим самую старую дату
         bool first = true; //! Флаг для первого элемента
-        for (const TleRecord &record : this->records) {
-            int day = int(record.epochTime); //! Целая часть epochTime представляет собой день года
-            //! Дробная часть epochTime представляет собой время в одном дне
-            double frac = record.epochTime - day;
-            //! Определяем год из epochYearSuffix
-            int year = record.epochYearSuffix < 57 ? 2000 + record.epochYearSuffix
-                                                   : 1900 + record.epochYearSuffix;
+        for (const TleRecord &record : this->records)
+        {
+            this->computeOldest(record, first);  //! Обновляем самую старую дату
+            this->computeLaunchesPerYear(record); //! Обновляем счетчик запусков
+            this->computeInclinationBins(record); //! Обновляем счетчик наклонений
+        }
+    }
 
-            QDate date = QDate(year, 1, 1).addDays(day - 1); //! Создание даты из года и дня года
-            //! Создание времени из дробной части эпохи
-            QTime time = QTime(0, 0).addSecs(int(frac * 86400));
-            //! Создание QDateTime из даты и времени
+    /*!
+     * \brief computeOldest - обновляет самую старую дату на основе одной записи TLE
+     * \details
+     * Этот метод строит QDateTime из значений epochTime и epochYearSuffix записи
+     * и обновляет oldestEpoch, если полученная дата раньше текущей.
+     */
+    void computeOldest(const TleRecord &record, bool &first)
+    {
+        const int day = record.epochTime; //! Целая часть epochTime представляет собой день года
+        //! Дробная часть epochTime представляет собой время в одном дне
+        const double frac = record.epochTime - day;
+        //! Определяем год из epochYearSuffix
+        const int year = record.epochYearSuffix < 57 ? 2000 + record.epochYearSuffix
+                                                     : 1900 + record.epochYearSuffix;
+
+        const QDate date = QDate{ year, 1, 1 }.addDays(day - 1); //! Создание даты из года и дня года
+        //! Создание времени из дробной части эпохи
+        const QTime time = QTime{ 0, 0 }.addSecs(frac * 86400);
+        //! Создание QDateTime из даты и времени
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-            QDateTime dt(date, time, Qt::UTC);
+        const QDateTime dt{ date, time, Qt::UTC };
 #else
-            QDateTime dt(date, time, QTimeZone::utc());
+        const QDateTime dt{ date, time, QTimeZone::utc() };
 #endif
-            if (first || dt < this->oldestEpoch) {
-                //! Если это первый элемент или дата меньше текущей самой старой даты
-                this->oldestEpoch = dt;
-                first = false;
-            }
+        if (first || dt < this->oldestEpoch)
+        {
+            //! Если это первый элемент или дата меньше текущей самой старой даты
+            this->oldestEpoch = dt;
+            first = false;
         }
     }
 
     /*!
-     * \brief computeLaunchesPerYear - вычисляет количество запусков спутников по годам
+     * \brief computeLaunchesPerYear - обновляет счетчик запусков для одной записи TLE
      * \details
-     * Этот метод проходит по всем записям TLE и подсчитывает количество запусков
-     * по годам, основываясь на значении yearLaunch.
+     * Этот метод определяет год запуска записи на основе yearLaunch
+     * и увеличивает соответствующий счетчик.
      */
-    void computeLaunchesPerYear()
+    void computeLaunchesPerYear(const TleRecord &rec)
     {
-        for (auto &rec : this->records) {
-            //! Определяем год запуска
-            int year = rec.yearLaunch < 57 ? 2000 + rec.yearLaunch : 1900 + rec.yearLaunch;
-            launchesPerYear[year]++; //! Увеличиваем счетчик запусков для этого года
-        }
+        //! Определяем год запуска
+        const int year = rec.yearLaunch < 57 ? 2000 + rec.yearLaunch : 1900 + rec.yearLaunch;
+        this->launchesPerYear[year]++; //! Увеличиваем счетчик запусков для этого года
     }
 
     /*!
-     * \brief computeInclinationBins - вычисляет количество спутников в каждом диапазоне наклонения
+     * \brief computeInclinationBins - обновляет счетчик наклонения для одной записи TLE
      * \details
-     * Этот метод проходит по всем записям TLE и подсчитывает количество спутников
-     * в каждом градусе наклонениня.
+     * Этот метод округляет наклонение записи до ближайшего целого числа
+     * и увеличивает соответствующий счетчик.
      */
-    void computeInclinationBins()
+    void computeInclinationBins(const TleRecord &rec)
     {
-        for (auto &rec : this->records) {
-            int deg = qRound(rec.inclination); //! Округляем наклонение до ближайшего целого числа
-            inclinationBins[deg]++; //! Увеличиваем счетчик спутников для этого наклонения
-        }
+        const int deg = std::round(rec.inclination); //! Округляем наклонение до ближайшего целого числа
+        this->inclinationBins[deg]++; //! Увеличиваем счетчик спутников для этого наклонения
     }
 };
-
-#endif // TLESTATISTICS_HPP

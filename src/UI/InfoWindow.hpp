@@ -8,34 +8,28 @@
  * \copyright This project is released under the MIT License.
  * \date 2025
  */
-#ifndef INFOWINDOW_HPP
-#define INFOWINDOW_HPP
+#pragma once
 
-#include <QClipboard>
-#include <QEvent>
-#include <QFileDialog>
-#include <QGuiApplication>
-#include <QLatin1Char>
-#include <QLatin1String>
 #include <QMainWindow>
-#include <QMessageBox>
-#include <QStandardItemModel>
-#include <QStyleHints>
-#include <QTimer>
-#include <QToolBar>
-#include <QOperatingSystemVersion>
 
 #include "Utils/TleParser.hpp"
 
-namespace Ui {
-class InfoWindow;
+QT_BEGIN_NAMESPACE
+namespace Ui 
+{
+    class InfoWindow;
 }
+
+class QAbstractItemModel;
+QT_END_NAMESPACE
+
 /*! \brief Класс InfoWindow
  * \details
  * Представляет окно, в котором отображается информация о спутниках из TLE-файлов.
  * Наследуется от QMainWindow и содержит пользовательский интерфейс, созданный с помощью Qt Designer.
  */
-class InfoWindow : public QMainWindow
+class InfoWindow 
+    : public QMainWindow
 {
     Q_OBJECT
 
@@ -45,7 +39,7 @@ public:
      * \param records Вектор записей TLE, данные которых будут отображаться в окне.
      * \param parent Указатель на родительский виджет (по умолчанию nullptr).
      */
-    explicit InfoWindow(const QVector<TleRecord> &records, QWidget *parent = nullptr);
+    explicit InfoWindow(const QList<TleRecord> &records, QWidget *parent = nullptr);
 
     /*!
      * \brief ~InfoWindow - деструктор класса InfoWindow.
@@ -53,7 +47,7 @@ public:
      */
     ~InfoWindow();
 
-signals:
+Q_SIGNALS:
     /*!
      * \brief requestOpenLocalFile - сигнал, который запрашивает открытие локального файла.
      * \details
@@ -78,7 +72,7 @@ signals:
      */
     void errorOccurred(const QString &message);
 
-public slots:
+public Q_SLOTS:
     /*!
      * \brief saveResults - слот для сохранения результатов в файл.
      * \details
@@ -146,7 +140,7 @@ private:
      * \details
      * Этот метод создает модель из QMap, которая будет использоваться для отображения данных в таблице.
      */
-    QAbstractItemModel *modelFromMap(const QMap<int, int> &map, const QStringList &headers);
+    QAbstractItemModel *modelFromMap(const std::map<int, int> &map, const QList<QString> &headers);
 
     /*!
      * \brief fillUiFromStats - заполняет пользовательский интерфейс данными из статистики.
@@ -158,14 +152,12 @@ private:
      * \details
      * Используется для доступа к элементам интерфейса в классе InfoWindow.
      */
-    Ui::InfoWindow *ui_;
+    std::unique_ptr<Ui::InfoWindow> ui_ = nullptr;
 
     /*!
      * \brief stats_ Структура, содержащая статистику о спутниках.
      * \details
      * Содержит данные, такие как количество спутников, даты запусков и наклоны орбит и сам набор спутников.
      */
-    TleStatistics stats_;
+    std::unique_ptr<TleStatistics> stats_ = nullptr;
 };
-
-#endif // INFOWINDOW_HPP

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>InitialDialog</class>
+ <widget class="QDialog" name="InitialDialog">
+  <property name="windowTitle">
+   <string>Спутники</string>
+  </property>
+  <property name="windowIcon">
+   <iconset resource="../../resources/icons/window.qrc">
+    <normaloff>:/title_icons/icon.svg</normaloff>:/title_icons/icon.svg</iconset>
+  </property>
+  <layout class="QVBoxLayout">
+   <item>
+    <spacer name="topVerticalSpacer">
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>0</width>
+       <height>0</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
+    <widget class="QPushButton" name="filePushButton">
+     <property name="text">
+      <string comment="Загрузите локальный TLE файл" extracomment="Загрузите локальный TLE файл">Загрузка из файла</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../resources/icons/window.qrc">
+       <normaloff>:/icons/upload_light-32.svg</normaloff>:/icons/upload_light-32.svg</iconset>
+     </property>
+     <property name="shortcut">
+      <string>Ctrl+O</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="urlPushButton">
+     <property name="text">
+      <string comment="Загрузите TLE файл из сетевого источника" extracomment="Загрузите TLE файл из сетевого источника">Загрузка из сети</string>
+     </property>
+     <property name="icon">
+      <iconset resource="../../resources/icons/window.qrc">
+       <normaloff>:/icons/cloud_download_light-32.svg</normaloff>:/icons/cloud_download_light-32.svg</iconset>
+     </property>
+     <property name="shortcut">
+      <string>Ctrl+U</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="bottomVerticalSpacing">
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>0</width>
+       <height>0</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>filePushButton</tabstop>
+  <tabstop>urlPushButton</tabstop>
+ </tabstops>
+ <resources>
+  <include location="../../resources/icons/window.qrc"/>
+ </resources>
+</ui>
